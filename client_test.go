@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -338,7 +339,9 @@ func TestIdleConnectionDoesNotLogPeerData(t *testing.T) {
 		io.WriteString(conn, testToken+" "+testTo+"\r\n")
 		var trailer [1]byte
 		_, err = conn.Read(trailer[:])
-		if errors.Is(err, io.EOF) {
+		// The write can race the peer closing the socket. Either EOF or
+		// a reset confirms the connection is no longer reusable.
+		if errors.Is(err, io.EOF) || errors.Is(err, syscall.ECONNRESET) {
 			err = nil
 		}
 		done <- err

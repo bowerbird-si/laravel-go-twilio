@@ -9,89 +9,244 @@ commit = "31abf845e315dda8cd039bc433550d34df8df674"
 license = "MIT"
 url = "https://github.com/laravel-notification-channels/twilio"
 
-[environment]
-# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
-
-[environment.packages]
-"laravel-notification-channels/twilio" = "4.2.0"
-
-[regenerate]
-setup = "install-php-extensions @composer >/dev/null"
-command = "conformance/generate.sh"
-outputs = ["conformance/fixtures"]
-
 [fixtures]
-count = 0
-source = "self"
+# Shared fixtures owned by laravel-rust-twilio. `scripts/kit parity sync`
+# copies them into `path` and updates `count`; the owner's ability ids are shared.
+count = 30
+source = "github.com/bowerbird-si/laravel-rust-twilio@c53f08a76add1eea5848b3fa3d09f6cdd3e3ec4c:conformance/fixtures"
+path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-14
 
 [[ability]]
-id = "config.defaults_and_auth"
-upstream = "TwilioConfig defaults, token auth, username/password auth, debug_to, shorten_urls, and ignored_error_codes"
-status = "planned"
+id = "config.defaults"
+upstream = "TwilioConfig defaults (enabled=true, shorten_urls=false, ignored_error_codes, optional sender/debug fields)"
+status = "covered"
 core = true
+tests = [
+  "conformance_config_test.go::TestConformanceConfig",
+  "testdata/conformance/config.json#config:defaults",
+  "laraveltwilio/laraveltwilio_test.go::TestProviderConfig",
+]
+
+[[ability]]
+id = "config.auth_modes"
+upstream = "TwilioConfig auth selection: username+password+account_sid (API key) taking precedence over account_sid+auth_token, and missing-config error"
+status = "covered"
+core = true
+tests = [
+  "conformance_config_test.go::TestConformanceConfig",
+  "testdata/conformance/config.json#config:auth:token",
+  "testdata/conformance/config.json#config:auth:username-password-precedence",
+  "testdata/conformance/config.json#config:auth:missing-throws",
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#sms:auth-api-key",
+]
+
+[[ability]]
+id = "config.ignored_error_codes"
+upstream = "TwilioConfig::isIgnoredErrorCode() matching explicit integer Twilio codes and '*' wildcard"
+status = "covered"
+core = true
+tests = [
+  "conformance_config_test.go::TestConformanceConfig",
+  "testdata/conformance/config.json#config:ignored-error-codes",
+]
+
+[[ability]]
+id = "config.debug_to"
+upstream = "TwilioConfig::getDebugTo() overriding recipient phone number for SMS and voice calls"
+status = "covered"
+core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#sms:debug-to-override",
+  "testdata/conformance/messages.json#call:url-setter-and-debug-to",
+]
 
 [[ability]]
 id = "message.sms"
-upstream = "TwilioSmsMessage builder fields, getFrom() precedence, and Messaging Service SID"
-status = "planned"
+upstream = "TwilioSmsMessage::create(), content trimming, all optional parameters, falsy omission, ShortenUrls, and POST /Messages.json wire form encoding"
+status = "covered"
 core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#sms:basic-trimmed",
+  "testdata/conformance/messages.json#sms:all-options",
+  "testdata/conformance/messages.json#sms:falsy-options-omitted",
+]
+
+[[ability]]
+id = "message.sms_service_sid"
+upstream = "TwilioSmsMessage::messagingServiceSid() and config sms_service_sid fallback allowing send without 'from'"
+status = "covered"
+core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#sms:messaging-service-sid-without-from",
+]
+
+[[ability]]
+id = "message.alphanumeric_sender"
+upstream = "TwilioSmsMessage::sender() and config alphanumeric_sender override when notifiable can receive alphanumeric sender"
+status = "covered"
+core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#sms:message-alphanumeric-sender",
+  "testdata/conformance/messages.json#sms:config-alphanumeric-sender-override",
+]
 
 [[ability]]
 id = "message.mms"
-upstream = "TwilioMmsMessage::mediaUrl() extending TwilioSmsMessage"
-status = "planned"
+upstream = "TwilioMmsMessage::create() and mediaUrl() extending SMS parameters"
+status = "covered"
 core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#mms:basic",
+]
 
 [[ability]]
 id = "message.content_template"
-upstream = "TwilioContentTemplateMessage::contentSid() and contentVariables() JSON encoding"
-status = "planned"
+upstream = "TwilioContentTemplateMessage::create(), contentSid(), and JSON-encoded contentVariables()"
+status = "covered"
 core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#content-template:basic",
+]
 
 [[ability]]
 id = "message.call"
-upstream = "TwilioCallMessage url(), method(), status(), fallbackUrl(), fallbackMethod(), and status constants"
-status = "planned"
+upstream = "TwilioCallMessage::create(), url(), method(), status(), fallbackUrl(), fallbackMethod(), statusCallback(), statusCallbackMethod(), and POST /Calls.json"
+status = "covered"
 core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#call:all-options",
+  "testdata/conformance/messages.json#call:url-setter-and-debug-to",
+]
 
 [[ability]]
-id = "client.send_sms"
-upstream = "Twilio::sendMessage() for SMS, MMS, and Content Template via Twilio Messages REST API"
-status = "planned"
+id = "client.missing_from"
+upstream = "CouldNotSendNotification::missingFrom() when neither from nor messagingServiceSid is provided (or call has no from)"
+status = "covered"
 core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#sms:error:missing-from",
+  "testdata/conformance/messages.json#call:error:missing-from",
+]
 
 [[ability]]
-id = "client.make_call"
-upstream = "Twilio::sendMessage() for Voice Calls via Twilio Calls REST API"
-status = "planned"
+id = "client.http_error"
+upstream = "Twilio REST API 4xx/5xx error decoding (status, Twilio numeric error code, allowlisted diagnostic, Retry-After)"
+status = "covered"
 core = true
+tests = [
+  "conformance_messages_test.go::TestConformanceMessages",
+  "testdata/conformance/messages.json#client:error:http-400-code-21211",
+  "testdata/conformance/messages.json#client:error:http-401-code-20003",
+  "testdata/conformance/messages.json#client:error:http-429-code-20429",
+  "client_test.go::TestPeerErrorBody",
+  "client_test.go::TestRetryAfter",
+]
 
 [[ability]]
-id = "client.alphanumeric_and_debug_to"
-upstream = "Alphanumeric sender override and debug_to routing for SMS and Calls"
-status = "planned"
-core = true
+id = "client.communication_and_security"
+upstream = "Transport failures, 3xx redirect rejection, 1 MiB response cap, and fail-closed credential redaction"
+status = "diverged"
+core = false
+reason = "Go replaces the PHP Twilio SDK HTTP client with a no-redirect, DisableKeepAlives, 1 MiB bounded-response transport that filters peer and transport error text through a fixed allowlist (WithheldDescription) and redacts Basic Auth credentials from formatting, logs, and errors."
+tests = [
+  "client_test.go::TestClientRejectsRedirects",
+  "client_test.go::TestClientResponseBoundsAndCancellation",
+  "client_test.go::TestIdleConnectionDoesNotLogPeerData",
+  "client_test.go::TestTransportCauseIsSanitized",
+  "security_test.go::TestSensitiveTypesFormats",
+  "laraveltwilio/laraveltwilio_test.go::TestRedaction",
+]
 
 [[ability]]
-id = "client.errors"
-upstream = "CouldNotSendNotification::missingFrom(), invalidMessageObject(), invalidReceiver(), and InvalidConfigException::missingConfig()"
-status = "planned"
+id = "channel.disabled"
+upstream = "TwilioChannel::send() returning without HTTP call or event when enabled=false"
+status = "covered"
 core = true
+tests = [
+  "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",
+  "testdata/conformance/channel.json#channel:disabled-skips",
+]
 
 [[ability]]
-id = "channel.send"
-upstream = "TwilioChannel::send() enabled toggle, route resolution, plain-string SMS coercion, NotificationFailed event, and ignored_error_codes suppression"
-status = "planned"
+id = "channel.routing"
+upstream = "TwilioChannel recipient resolution and alphanumeric sender capability flag"
+status = "covered"
 core = true
+tests = [
+  "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",
+  "testdata/conformance/channel.json#channel:route:class-precedence",
+  "testdata/conformance/channel.json#channel:route:phone-number-and-alpha",
+]
+
+[[ability]]
+id = "channel.string_message"
+upstream = "TwilioChannel wrapping a plain string notification into TwilioSmsMessage"
+status = "covered"
+core = true
+tests = [
+  "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",
+  "testdata/conformance/channel.json#channel:send:string-auto-wrapped",
+]
+
+[[ability]]
+id = "channel.missing_receiver"
+upstream = "CouldNotSendNotification::invalidReceiver() dispatching NotificationFailed when no recipient is supplied"
+status = "covered"
+core = true
+tests = [
+  "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",
+  "testdata/conformance/channel.json#channel:error:missing-receiver",
+]
+
+[[ability]]
+id = "channel.failed_event_and_ignored_codes"
+upstream = "TwilioChannel dispatching NotificationFailed on error and suppressing rethrow for configured ignored_error_codes or '*'"
+status = "covered"
+core = true
+tests = [
+  "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",
+  "testdata/conformance/channel.json#channel:error:ignored-code-suppressed",
+  "testdata/conformance/channel.json#channel:error:wildcard-ignored-suppressed",
+  "testdata/conformance/channel.json#channel:error:non-ignored-rethrown",
+  "laraveltwilio/laraveltwilio_test.go::TestFailureDispatch",
+]
+
+[[ability]]
+id = "channel.framework_adaptation"
+upstream = "PHP resolves routeNotificationFor(TwilioChannel::class)/'twilio'/phone_number dynamically, inspects runtime class/canReceiveAlphanumericSender(), and returns CallInstance|MessageInstance|null"
+status = "diverged"
+core = false
+reason = "Laravel for Go registers the typed 'twilio' channel and Service singleton via laraveltwilio.Package (instead of PHP's deferrable provider), resolves a typed Route (recipient phone number plus optional alphanumeric-sender capability) via Notifiable.TwilioRoute() and delivers typed twilio.Envelope values (including Text() for plain strings), returning error instead of a Twilio SDK instance."
+tests = [
+  "laraveltwilio/laraveltwilio_test.go::TestQueueDelivery",
+  "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",
+  "testdata/conformance/channel.json#channel:route:class-precedence",
+  "testdata/conformance/channel.json#channel:route:phone-number-and-alpha",
+  "testdata/conformance/channel.json#channel:send:string-auto-wrapped",
+]
 
 [[ability]]
 id = "provider.registration"
-upstream = "TwilioProvider config registration, auth selection, and channel/service binding"
-status = "planned"
+upstream = "Resolving the Twilio service singleton, TwilioConfig, and sending through the typed 'twilio' channel"
+status = "covered"
 core = true
+tests = [
+  "laraveltwilio/laraveltwilio_test.go::TestProviderConfig",
+  "laraveltwilio/laraveltwilio_test.go::TestProviderGuards",
+  "laraveltwilio/laraveltwilio_test.go::TestServiceFakeLifecycle",
+  "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",
+  "testdata/conformance/channel.json#channel:send:string-auto-wrapped",
+]

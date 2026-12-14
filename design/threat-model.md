@@ -27,3 +27,26 @@ envelopes. Endpoint and HTTP client overrides are trusted application configurat
   to use without fetching them locally. Each send performs one POST without an
   application retry. A timeout can occur after Twilio accepts it. Applications
   must decide whether to retry and protect against duplicate delivery.
+
+## Laravel adapter
+
+- **Startup validation.** The adapter validates endpoint and timeout settings at
+  registration. An enabled generated sender requires valid credentials in production.
+  A non-production app can boot without credentials for testing, and its real
+  sender reports the configuration error. Production rejects an injected test fake.
+  Installing a replacement fake at runtime requires `APP_ENV=testing`. The fake is
+  scoped to the application and receives message policy without credentials.
+- **Routes and queued deliveries.** The adapter limits route JSON to 1 KiB and
+  recipients to 128 characters and rejects control characters and line separators.
+  Formatted routes redact the recipient. Route JSON carries the destination and
+  sender preference because Laravel needs them to deliver the job. Laravel for Go
+  encrypts the queued notification payload with the application's key.
+- **Failure reporting.** The disabled channel bypasses delivery and failure events.
+  Enabled deliveries dispatch failures before applying the ignored-code policy.
+  Event formatting omits the destination and underlying error text. Trusted
+  listeners can read the original recipient and error, so any custom sender and
+  any listener that logs these fields must handle sensitive data appropriately.
+  Direct service sends return the sender's error to the caller.
+- **Diagnostics.** Adapter configuration and service formatting omits credentials,
+  recipient overrides, and endpoint paths. Configuration JSON and text encode
+  a redacted diagnostic.
