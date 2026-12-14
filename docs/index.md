@@ -1,9 +1,18 @@
 # laravel-go-twilio
 
-Go port of [`laravel-notification-channels/twilio`](https://github.com/laravel-notification-channels/twilio): twilio SMS, MMS, Content Template, and Voice Call notification channel for Go and Laravel for Go. Community package, not affiliated with Laravel.
+Go port of `laravel-notification-channels/twilio` 4.2.0 for sending Twilio SMS, MMS, Content Template, and voice call notifications from standalone Go programs and Laravel for Go applications.
 
-| If you want to… | Read |
-| --- | --- |
-| Install the package and use it for the first time | [Getting started](getting-started.md) |
-| Find the Go equivalent of a PHP call | [Migrating from PHP](migrating-from-php.md) |
 Community package, not affiliated with Laravel.
+
+## Reading order
+
+| If you want to... | Read |
+| --- | --- |
+| Install the module and send your first SMS | [Getting started](getting-started.md) |
+| Build SMS, MMS, Content Template, and voice call payloads | [Messages](messages.md) |
+| Configure authentication, `debug_to`, ignored error codes, and queues | [Configuration](configuration.md) |
+| Follow end-to-end notification patterns | [Cookbook](cookbook.md) |
+| Test with `twiliotest.Fake` or `httptest` | [Testing](testing.md) |
+| Move code from PHP `laravel-notification-channels/twilio` | [Migrating from PHP](migrating-from-php.md) |
+| Diagnose Twilio API, routing, and configuration errors | [Troubleshooting](troubleshooting.md) |
+| Review credential redaction, endpoint checks, and transport controls | [Security](security.md) |

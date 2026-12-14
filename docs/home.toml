@@ -1,0 +1,71 @@
+tagline = "Twilio SMS, MMS, Content Template, and voice call channel for Go and Laravel for Go"
+lead = "Go port of `laravel-notification-channels/twilio` 4.2.0, verified against 30 shared PHP 8.5 fixtures. Includes a standard-library-only REST client and message builders, a Laravel for Go v0.3.0 channel with `NotificationFailed` events and ignored error codes, and an in-memory test fake."
+install = "go get github.com/bowerbird-si/laravel-go-twilio"
+
+[[feature]]
+title = "Standard-library core"
+text = "The root `twilio` package and `twiliotest` import only the Go standard library and build on 32-bit `GOARCH=386`. Use them standalone or with Laravel for Go."
+
+[[feature]]
+title = "SMS, MMS, templates, and calls"
+text = "Immutable `SmsMessage`, `MmsMessage`, `ContentTemplateMessage`, and `CallMessage` builders encode exact PHP 4.2.0 and `twilio/sdk` 8.15.0 REST form fields."
+
+[[feature]]
+title = "API Key and Token auth"
+text = "Supports both API Key (`TWILIO_USERNAME` + `TWILIO_PASSWORD` + `TWILIO_ACCOUNT_SID`) and Auth Token modes with PHP precedence and fail-closed redaction."
+
+[[feature]]
+title = "Events and ignored error codes"
+text = "`laraveltwilio.Channel` dispatches `NotificationFailed` on every failure and suppresses configured Twilio error codes (`21608, 21211, 21614, 21408`, or `*`)."
+
+[[feature]]
+title = "Hardened REST transport"
+text = "Validates Account SIDs and endpoints, rejects HTTP redirects, disables default keep-alives, caps responses at 1 MiB, and filters peer error messages."
+
+[[feature]]
+title = "In-memory testing fake"
+text = "`twiliotest.New()` and `laraveltwilio.Fake(client)` validate form payloads and capture deliveries offline, and `APP_ENV=production` refuses test fakes."
+
+[[example]]
+title = "Send an SMS with twiliotest"
+text = "Build an SMS envelope, deliver it through the recording fake, and inspect the encoded Twilio form fields."
+lang = "go"
+code = '''
+cfg := twilio.NewConfig()
+cfg.From = "+12025550101"
+sender := twiliotest.New(cfg).RespondWith("SM00000000000000000000000000000001", http.StatusCreated)
+message := twilio.EnvelopeFromSms(twilio.Sms("Your order is ready."))
+
+result, err := sender.Send(context.Background(), "+12025550100", message, false)
+fmt.Println(result.StatusCode, sender.Sent()[0].Form.Get("Body"))
+'''
+
+[[example]]
+title = "Send via the Laravel for Go channel"
+text = "Register `laraveltwilio.New()` and send plain-text SMS messages through `notification.Send`."
+lang = "go"
+code = '''
+opts := laravel.Options{
+	Packages: []laravel.Package{
+		laraveltwilio.New(),
+	},
+}
+
+routes := notification.Routes{
+	laraveltwilio.ChannelName: laraveltwilio.To("+12025550101"),
+}
+err := notification.Send[any](ctx, orderNotification, routes)
+'''
+
+[[example]]
+title = "Build an MMS or voice call"
+text = "Compose MMS media attachments and outbound TwiML voice calls with immutable builders."
+lang = "go"
+code = '''
+mms := twilio.Mms("Receipt attached").
+	MediaURL("https://example.test/media/receipt.png")
+
+call := twilio.Call("https://example.test/twiml/welcome").
+	FallbackURL("https://example.test/twiml/fallback").
+	Method("GET")
+'''
