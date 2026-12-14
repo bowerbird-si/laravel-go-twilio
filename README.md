@@ -134,7 +134,7 @@ Install the module, register `laraveltwilio.New()` in `bootstrap/app.go`, and co
 | `TWILIO_ALPHA_SENDER` | Alphanumeric sender ID for recipients using `ToWithAlphanumericSender`. | none |
 | `TWILIO_SHORTEN_URLS` | Sends `ShortenUrls=true` on SMS/MMS/Content Template requests. | `false` |
 | `TWILIO_SMS_SERVICE_SID` | Default Messaging Service SID (`MG...`). | none |
-| `TWILIO_DEBUG_TO` | Overrides recipient phone number when set to a non-empty value other than `"0"` (use `twiliotest.Fake` or `TWILIO_ENABLED=false` for guaranteed zero network delivery). | none |
+| `TWILIO_DEBUG_TO` | Overrides recipient phone number (for SMS/MMS/Content Template when non-empty and not `"0"`; for voice calls whenever explicitly set, including `"0"`). Install `twiliotest.Fake` for guaranteed zero network delivery across channel and direct sends. | none |
 | `TWILIO_IGNORED_ERROR_CODES` | Comma-separated Twilio error codes (or `*`) suppressed after dispatching `NotificationFailed`. | `21608,21211,21614,21408` |
 | `TWILIO_BASE_URI` | Twilio REST API base URI (`https://`, or `http://` on numeric loopback). | `https://api.twilio.com` |
 | `TWILIO_TIMEOUT` | Per-request HTTP timeout (Go duration or positive integer seconds). | `30s` |

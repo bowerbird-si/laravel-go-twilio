@@ -17,7 +17,7 @@ Configure `laraveltwilio` using `TWILIO_*` environment variables, Go configure c
 | `TWILIO_ALPHA_SENDER` | Alphanumeric sender ID used when a recipient opts in via `ToWithAlphanumericSender`. | none |
 | `TWILIO_SHORTEN_URLS` | Adds `ShortenUrls=true` to SMS/MMS/Content Template requests. | `false` |
 | `TWILIO_SMS_SERVICE_SID` | Default Messaging Service SID (`MG...`) for SMS/MMS/Content Template requests. | none |
-| `TWILIO_DEBUG_TO` | Overrides the recipient phone number for deliveries when set to a non-empty value other than `"0"` (for SMS/MMS/Content Template, `""` and `"0"` keep the original recipient; use `twiliotest.Fake` or `TWILIO_ENABLED=false` for guaranteed zero network delivery). | none |
+| `TWILIO_DEBUG_TO` | Overrides the recipient phone number: for SMS/MMS/Content Template when non-empty and not `"0"`, and for voice calls whenever explicitly set (including `"0"` or `cfg.SetDebugTo("")`). Use `twiliotest.Fake` when you need guaranteed zero network delivery. | none |
 | `TWILIO_IGNORED_ERROR_CODES` | Comma-separated Twilio integer error codes (or `*` for all) suppressed after dispatching `NotificationFailed`. | `21608,21211,21614,21408` |
 | `TWILIO_BASE_URI` | Twilio REST API base URI (`https://`, or `http://` strictly on numeric loopback IPs). | `https://api.twilio.com` |
 | `TWILIO_TIMEOUT` | Per-request HTTP timeout (Go duration such as `30s` or positive integer seconds). | `30s` |
@@ -49,7 +49,7 @@ pkg := laraveltwilio.New(func(cfg *laraveltwilio.Config) {
 
 `Config` redacts `AuthToken`, `Password`, `Credentials`, and custom `BaseURI` paths across `String`, `GoString`, `Format`, `LogValue`, `MarshalText`, and `MarshalJSON`.
 
-To set an explicitly empty `DebugTo` value for voice calls (where an explicit `""` still overrides the call recipient while SMS/MMS/Content Template preserve the original recipient whenever `DebugTo` is `""` or `"0"`), call `cfg.SetDebugTo("")` in a configure callback because environment lookups treat blank values as unset. When you need guaranteed zero network delivery in staging or tests, set `TWILIO_ENABLED=false` or install `twiliotest.Fake`.
+To set an explicitly empty `DebugTo` value for voice calls (where any explicitly set `DebugTo`, including `""` or `"0"`, overrides the call recipient, while SMS, MMS, and Content Template preserve the original recipient whenever `DebugTo` is `""` or `"0"`), call `cfg.SetDebugTo("")` in a configure callback because environment lookups treat blank values as unset. Setting `TWILIO_ENABLED=false` skips `"twilio"` channel deliveries and avoids creating the default HTTP client, while an explicitly configured custom `Config.Sender` remains callable through direct `Service` methods (`Send`, `SendSMS`, `MakeCall`); install `twiliotest.Fake` when you need guaranteed zero network delivery across both channel and direct sends.
 
 ## Routing and `NotificationFailed`
 
