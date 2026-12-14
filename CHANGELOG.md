@@ -1,11 +1,19 @@
 # Changelog
 
-All notable changes to this package. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the package standards'
-versioning rules: while the version is `0.x`, a minor release may break, a patch never does.
+All notable changes to this project will be documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project follows the package kit's
+versioning rules: while the version is `0.x`, a minor release may break, a patch will not.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+Requires `go.laravel.com` v0.3.0 (when importing `laraveltwilio`) and Go 1.27.
+
 ### Added
 
-- The package scaffold.
+- Standard-library-only `twilio` core package with immutable `SmsMessage`, `MmsMessage`, `ContentTemplateMessage`, `CallMessage`, and bounded-JSON `Envelope` builders, validated `Endpoint`, `AccountSID`, `Secret`, and `Credentials`, hardened REST client (`Client`, `Sender`, `DisableKeepAlives`, redirect rejection, 1 MiB response cap, Twilio numeric error code decoding, single-header `Retry-After` parsing), and 7 core fuzz targets.
+- `laraveltwilio` Laravel for Go v0.3.0 adapter (`Package`, `Config`, `Service`, `"twilio"` `Channel`, `Notifiable`, `Route`, redacted `NotificationFailed` event, `ignored_error_codes` / `*` suppression, `Text`, and production-guarded testing fake helpers), plus `FuzzRouteUnmarshalJSON`.
+- `twiliotest` in-memory recording fake with JSON `UseNumber()` defensive snapshots for offline tests.
+- Full PHP parity verified against 30 shared PHP 8.5 fixtures from `laravel-notification-channels/twilio` 4.2.0 and `twilio/sdk` 8.15.0 (18 covered, 2 diverged, 0 planned).
+- Package documentation (`docs/`), landing page (`docs/home.toml`), tested cookbook recipes, and threat model (`design/threat-model.md`).
