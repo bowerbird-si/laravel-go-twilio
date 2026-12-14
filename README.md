@@ -115,7 +115,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 Every deliberate difference is recorded in [`parity.toml`](parity.toml) and detailed in [Migrating from PHP](docs/migrating-from-php.md):
 
 - **Transport and error filtering (`client.communication_and_security`):** Go replaces the PHP Twilio SDK HTTP client with a standard-library client that sets `DisableKeepAlives: true` on its default transport, rejects HTTP `3xx` redirects, caps responses at 1 MiB (`MaxResponseBytes`), filters peer and transport diagnostics through fixed canonical allowlists (`WithheldDescription`), and redacts Basic Auth credentials across formatting, logs, and JSON.
-- **Framework channel adaptation (`channel.framework_adaptation`):** Laravel for Go registers the typed `"twilio"` channel and `*laraveltwilio.Service` singleton via `laraveltwilio.New(...)` (instead of PHP's deferrable provider), resolves a typed `Route` (phone number plus optional alphanumeric-sender capability) via `Notifiable.TwilioRoute()`, delivers typed `twilio.Envelope` values (including `laraveltwilio.Text(...)`), and returns `error` instead of a Twilio SDK instance.
+- **Framework channel adaptation (`channel.framework_adaptation`):** Laravel for Go registers the typed `"twilio"` channel and `*laraveltwilio.Service` singleton via `laraveltwilio.New(...)` (instead of PHP's deferrable provider), resolves a typed `Route` via `Notifiable.TwilioRoute()` or `PhoneNumber()` (without dynamic class-vs-name lookup), requires explicit `laraveltwilio.Text(...)` / `twilio.TextEnvelope(...)` wrapping for plain strings into typed `twilio.Envelope` values, and returns `error` instead of a Twilio SDK instance.
 - **Account SID and endpoint validation:** `ParseAccountSID` requires `^AC[0-9a-fA-F]{32}$`, and `ParseEndpoint` requires `https://` outside numeric loopback (`127.0.0.0/8`, `::1`).
 - **Explicitly empty `debug_to`:** Laravel environment lookups treat blank values as unset; call `cfg.SetDebugTo("")` in a configure callback if you need an explicitly empty debug override.
 
@@ -134,7 +134,7 @@ Install the module, register `laraveltwilio.New()` in `bootstrap/app.go`, and co
 | `TWILIO_ALPHA_SENDER` | Alphanumeric sender ID for recipients using `ToWithAlphanumericSender`. | none |
 | `TWILIO_SHORTEN_URLS` | Sends `ShortenUrls=true` on SMS/MMS/Content Template requests. | `false` |
 | `TWILIO_SMS_SERVICE_SID` | Default Messaging Service SID (`MG...`). | none |
-| `TWILIO_DEBUG_TO` | Overrides recipient phone number for all deliveries. | none |
+| `TWILIO_DEBUG_TO` | Overrides recipient phone number when set to a non-empty value other than `"0"` (use `twiliotest.Fake` or `TWILIO_ENABLED=false` for guaranteed zero network delivery). | none |
 | `TWILIO_IGNORED_ERROR_CODES` | Comma-separated Twilio error codes (or `*`) suppressed after dispatching `NotificationFailed`. | `21608,21211,21614,21408` |
 | `TWILIO_BASE_URI` | Twilio REST API base URI (`https://`, or `http://` on numeric loopback). | `https://api.twilio.com` |
 | `TWILIO_TIMEOUT` | Per-request HTTP timeout (Go duration or positive integer seconds). | `30s` |
@@ -151,7 +151,7 @@ See [Getting started](docs/getting-started.md), [Messages](docs/messages.md), [C
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-37 tests · 30 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
+38 tests · 30 PHP fixtures · 8 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

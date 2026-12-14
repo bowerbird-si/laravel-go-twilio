@@ -349,7 +349,38 @@ func TestRedaction(t *testing.T) {
 	}
 	assertRedacted(t, string(asJSON))
 	assertRedacted(t, string(asText))
+
+	customErr := customSensitiveErr{SecretField: conformance.AuthToken + "/" + endpointPath}
+	failureVal := laraveltwilio.NotificationFailed{
+		Channel: laraveltwilio.ChannelName,
+		To:      conformance.To,
+		Code:    21211,
+		Err:     customErr,
+	}
+	for _, candidate := range []any{failureVal, &failureVal} {
+		data, err := json.Marshal(candidate)
+		if err != nil {
+			t.Fatalf("json.Marshal(%T): %v", candidate, err)
+		}
+		assertRedacted(t, string(data))
+	}
+	failureText, err := failureVal.MarshalText()
+	if err != nil {
+		t.Fatalf("MarshalText: %v", err)
+	}
+	assertRedacted(t, string(failureText))
+	ptrText, err := (&failureVal).MarshalText()
+	if err != nil {
+		t.Fatalf("ptr MarshalText: %v", err)
+	}
+	assertRedacted(t, string(ptrText))
 }
+
+type customSensitiveErr struct {
+	SecretField string
+}
+
+func (e customSensitiveErr) Error() string { return "custom error: " + e.SecretField }
 
 func assertRedacted(t *testing.T, diagnostic string) {
 	t.Helper()

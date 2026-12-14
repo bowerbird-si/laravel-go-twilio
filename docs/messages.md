@@ -31,7 +31,7 @@ sms := twilio.Sms("Deployment ready").
 
 Wire encoding rules matching PHP:
 
-- `Body` is trimmed (`strings.TrimSpace`) and always emitted.
+- `Body` trims leading and trailing `" \n\r\t\v\x00"` (matching PHP `trim()`, preserving form feed `\f` and Unicode NBSP) and is always emitted.
 - Optional parameters follow PHP truthiness: `false`, `0`, `0.0`, `""`, and empty slices are omitted; `true` booleans serialize as `"true"`.
 - `From` precedence: message `From` -> message `Sender` (alphanumeric sender) -> config `From`. When `useAlphanumericSender` is true and `Config.AlphanumericSender` is set, the config alphanumeric sender overrides message `From`.
 - `MessagingServiceSid` falls back to `Config.SMSServiceSID`. Either `From` or `MessagingServiceSid` must be non-empty, or encoding returns `twilio.ErrMissingFrom`.
@@ -81,7 +81,7 @@ call := twilio.Call("https://example.test/twiml/welcome").
 
 Wire encoding rules for `POST /Calls.json`:
 
-- `Url` is trimmed and always emitted.
+- `Url` trims leading and trailing `" \n\r\t\v\x00"` (matching PHP `trim()`) and is always emitted.
 - `From` is required (calls do not fall back to `MessagingServiceSid`); missing `From` returns `twilio.ErrMissingFrom`.
 - `Status` (with constants `CallStatusCanceled` and `CallStatusCompleted`) is stored on `CallMessage` for builder parity and omitted from `POST /Calls.json`, matching `twilio/sdk` 8.15.0.
 

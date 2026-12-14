@@ -65,6 +65,6 @@ Every deliberate difference is tracked as `diverged` in [`parity.toml`](../parit
 ## Migration traps
 
 - **Immutable builders:** Every Go builder method returns a modified copy. Assign the returned value when chaining (`sms = sms.From(...)`).
-- **Explicitly empty `debug_to`:** Laravel environment lookups treat blank strings as unset. To replicate PHP `debug_to => ''` (which overrides voice calls while preserving SMS recipients), call `cfg.SetDebugTo("")` in a configure callback.
+- **Explicitly empty or `"0"` `DebugTo`:** For SMS, MMS, and Content Template messages, `DebugTo` overrides the recipient only when non-empty and not `"0"`; for voice calls, an explicit `cfg.SetDebugTo("")` overrides the recipient. Because Laravel environment lookups treat blank values as unset, use `cfg.SetDebugTo("")` in a configure callback if you need that voice-call behavior, or use `TWILIO_ENABLED=false` / `twiliotest.Fake` when you need zero network delivery.
 - **Wire fields dropped by `twilio/sdk` 8.15.0:** `SmsMessage.StatusCallbackMethod` is omitted from `POST /Messages.json` and `CallMessage.Status` is omitted from `POST /Calls.json`, matching PHP's exact wire behavior.
 - **Strict Account SID validation:** `TWILIO_ACCOUNT_SID` must match `^AC[0-9a-fA-F]{32}$`.

@@ -182,7 +182,7 @@ tests = [
 
 [[ability]]
 id = "channel.routing"
-upstream = "TwilioChannel recipient resolution and alphanumeric sender capability flag"
+upstream = "TwilioChannel typed route resolution (Notifiable.TwilioRoute() precedence over PhoneNumber()) and alphanumeric sender capability flag"
 status = "covered"
 core = true
 tests = [
@@ -193,7 +193,7 @@ tests = [
 
 [[ability]]
 id = "channel.string_message"
-upstream = "TwilioChannel wrapping a plain string notification into TwilioSmsMessage"
+upstream = "Plain-string SMS envelope helper (laraveltwilio.Text / twilio.TextEnvelope) matching PHP TwilioChannel string wrapping"
 status = "covered"
 core = true
 tests = [
@@ -229,7 +229,7 @@ id = "channel.framework_adaptation"
 upstream = "PHP resolves routeNotificationFor(TwilioChannel::class)/'twilio'/phone_number dynamically, inspects runtime class/canReceiveAlphanumericSender(), and returns CallInstance|MessageInstance|null"
 status = "diverged"
 core = false
-reason = "Laravel for Go registers the typed 'twilio' channel and Service singleton via laraveltwilio.Package (instead of PHP's deferrable provider), resolves a typed Route (recipient phone number plus optional alphanumeric-sender capability) via Notifiable.TwilioRoute() and delivers typed twilio.Envelope values (including Text() for plain strings), returning error instead of a Twilio SDK instance."
+reason = "Laravel for Go registers the typed 'twilio' channel and Service singleton via laraveltwilio.Package (instead of PHP's deferrable provider), resolves a typed Route via Notifiable.TwilioRoute() or PhoneNumber() (without dynamic class-vs-name routeNotificationFor dispatch), requires explicit wrapping of plain strings with Text()/TextEnvelope() into typed twilio.Envelope values (instead of dynamic runtime string coercion), and returns error instead of a Twilio SDK instance."
 tests = [
   "laraveltwilio/laraveltwilio_test.go::TestQueueDelivery",
   "laraveltwilio/conformance_channel_test.go::TestConformanceChannel",

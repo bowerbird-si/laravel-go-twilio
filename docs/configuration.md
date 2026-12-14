@@ -17,7 +17,7 @@ Configure `laraveltwilio` using `TWILIO_*` environment variables, Go configure c
 | `TWILIO_ALPHA_SENDER` | Alphanumeric sender ID used when a recipient opts in via `ToWithAlphanumericSender`. | none |
 | `TWILIO_SHORTEN_URLS` | Adds `ShortenUrls=true` to SMS/MMS/Content Template requests. | `false` |
 | `TWILIO_SMS_SERVICE_SID` | Default Messaging Service SID (`MG...`) for SMS/MMS/Content Template requests. | none |
-| `TWILIO_DEBUG_TO` | Overrides the recipient phone number for all SMS and call deliveries. | none |
+| `TWILIO_DEBUG_TO` | Overrides the recipient phone number for deliveries when set to a non-empty value other than `"0"` (for SMS/MMS/Content Template, `""` and `"0"` keep the original recipient; use `twiliotest.Fake` or `TWILIO_ENABLED=false` for guaranteed zero network delivery). | none |
 | `TWILIO_IGNORED_ERROR_CODES` | Comma-separated Twilio integer error codes (or `*` for all) suppressed after dispatching `NotificationFailed`. | `21608,21211,21614,21408` |
 | `TWILIO_BASE_URI` | Twilio REST API base URI (`https://`, or `http://` strictly on numeric loopback IPs). | `https://api.twilio.com` |
 | `TWILIO_TIMEOUT` | Per-request HTTP timeout (Go duration such as `30s` or positive integer seconds). | `30s` |
@@ -49,7 +49,7 @@ pkg := laraveltwilio.New(func(cfg *laraveltwilio.Config) {
 
 `Config` redacts `AuthToken`, `Password`, `Credentials`, and custom `BaseURI` paths across `String`, `GoString`, `Format`, `LogValue`, `MarshalText`, and `MarshalJSON`.
 
-To set an explicitly empty `debug_to` override (matching PHP `debug_to => ''`, which overrides voice calls while preserving SMS recipients), call `cfg.SetDebugTo("")` in a configure callback because environment lookups treat blank values as unset.
+To set an explicitly empty `DebugTo` value for voice calls (where an explicit `""` still overrides the call recipient while SMS/MMS/Content Template preserve the original recipient whenever `DebugTo` is `""` or `"0"`), call `cfg.SetDebugTo("")` in a configure callback because environment lookups treat blank values as unset. When you need guaranteed zero network delivery in staging or tests, set `TWILIO_ENABLED=false` or install `twiliotest.Fake`.
 
 ## Routing and `NotificationFailed`
 
@@ -64,4 +64,6 @@ func (u *User) TwilioRoute() laraveltwilio.Route {
 }
 ```
 
-When a delivery fails on `laraveltwilio.Channel`, the channel always dispatches a `laraveltwilio.NotificationFailed` event on `go.laravel.com/event`. If `Config.IsIgnoredErrorCode(code)` matches (an explicit code in `IgnoredErrorCodes`, or `IgnoreAllErrors` / `*`), the channel suppresses the error and returns `nil`; otherwise it returns the error.
+When using `notification.Routes`, omitting the `"twilio"` entry or supplying the zero `Route{}` causes Laravel to skip the channel without calling `Channel`; pass `laraveltwilio.MissingRoute()` when you want missing-recipient validation (`ErrInvalidReceiver` + `NotificationFailed`) to run.
+
+When a delivery fails on `laraveltwilio.Channel`, the channel always dispatches a `laraveltwilio.NotificationFailed` event on `go.laravel.com/event`. If `Config.IsIgnoredErrorCode(code)` matches (an explicit code in `IgnoredErrorCodes`, or `IgnoreAllErrors` / `*`), the channel suppresses the delivery error and returns only any error returned by an event listener (`nil` when listeners succeed); otherwise it returns the delivery error (joined with any listener error).

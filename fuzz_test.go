@@ -2,6 +2,7 @@ package twilio
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -82,6 +83,24 @@ func FuzzPeerErrorBody(f *testing.F) {
 	})
 }
 
+func FuzzSuccessResponseBody(f *testing.F) {
+	f.Add([]byte(`{"sid":"SM00000000000000000000000000000001","status":"queued"}`))
+	f.Add([]byte(`  {}`))
+	f.Add([]byte(``))
+	f.Add([]byte(`[]`))
+	f.Add([]byte(`{"sid":123}`))
+	f.Add([]byte(`not-json`))
+	f.Fuzz(func(t *testing.T, raw []byte) {
+		if len(raw) > MaxResponseBytes {
+			t.Skip()
+		}
+		sid, status, ok := parseSuccessResponse(raw)
+		if !ok && (sid != "" || status != "") {
+			t.Fatal("failed parse returned non-empty metadata")
+		}
+	})
+}
+
 func FuzzRetryAfter(f *testing.F) {
 	f.Add("120", false)
 	f.Add("Mon, 14 Dec 2026 12:01:00 GMT", false)
@@ -115,7 +134,7 @@ func FuzzEnvelopeUnmarshalJSON(f *testing.F) {
 		data, err := json.Marshal(envelope)
 		if err != nil {
 			// A minimally escaped input can increase in size when re-encoded.
-			if len(raw) < MaxEnvelopeJSONBytes/6 || err.Error() != ErrInvalidMessage.Error() {
+			if len(raw) < MaxEnvelopeJSONBytes/6 || !errors.Is(err, ErrInvalidMessage) {
 				t.Fatal(err)
 			}
 			return

@@ -244,14 +244,22 @@ func (c *Client) Send(ctx context.Context, to string, envelope Envelope, useAlph
 		return nil, peerHTTPError(resp.StatusCode, resp.Header, body, s.creds, time.Now())
 	}
 
+	sid, status, ok := parseSuccessResponse(body)
+	if !ok {
+		return nil, communicationFailure("invalid response body", nil, s.creds)
+	}
+	return &SendResult{SID: sid, Status: status, StatusCode: resp.StatusCode, Body: body}, nil
+}
+
+func parseSuccessResponse(body []byte) (string, string, bool) {
 	var result struct {
 		SID    string `json:"sid"`
 		Status string `json:"status"`
 	}
 	if data := bytes.Trim(body, " \t\r\n"); len(data) > 0 && (data[0] != '{' || json.Unmarshal(data, &result) != nil) {
-		return nil, communicationFailure("invalid response body", nil, s.creds)
+		return "", "", false
 	}
-	return &SendResult{SID: result.SID, Status: result.Status, StatusCode: resp.StatusCode, Body: body}, nil
+	return result.SID, result.Status, true
 }
 
 // SendSMS sends an SMS, like PHP Twilio::sendSmsMessage().

@@ -160,6 +160,12 @@ func (e NotificationFailed) Format(f fmt.State, _ rune) { _, _ = f.Write([]byte(
 // LogValue returns the redacted diagnostic for structured logging.
 func (e NotificationFailed) LogValue() slog.Value { return slog.StringValue(e.String()) }
 
+// MarshalText encodes the redacted diagnostic as text without exposing To or Err.
+func (e NotificationFailed) MarshalText() ([]byte, error) { return []byte(e.String()), nil }
+
+// MarshalJSON encodes the redacted diagnostic as JSON without exposing To or Err.
+func (e NotificationFailed) MarshalJSON() ([]byte, error) { return json.Marshal(e.String()) }
+
 // Channel delivers Twilio envelopes and dispatches [NotificationFailed] for
 // any delivery failure, matching PHP TwilioChannel::send().
 var Channel = notification.NewChannel[any, Route, twilio.Envelope](ChannelName, routeForTwilio, sendToTwilio)

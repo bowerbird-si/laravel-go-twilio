@@ -4,7 +4,7 @@ install = "go get github.com/bowerbird-si/laravel-go-twilio"
 
 [[feature]]
 title = "Standard-library core"
-text = "The root `twilio` package and `twiliotest` import only the Go standard library and build on 32-bit `GOARCH=386`. Use them standalone or with Laravel for Go."
+text = "The root `twilio` package and `twiliotest` have no third-party imports and build on 32-bit `GOARCH=386`. Use them standalone or with Laravel for Go."
 
 [[feature]]
 title = "SMS, MMS, templates, and calls"
@@ -19,7 +19,7 @@ title = "Events and ignored error codes"
 text = "`laraveltwilio.Channel` dispatches `NotificationFailed` on every failure and suppresses configured Twilio error codes (`21608, 21211, 21614, 21408`, or `*`)."
 
 [[feature]]
-title = "Hardened REST transport"
+title = "REST transport"
 text = "Validates Account SIDs and endpoints, rejects HTTP redirects, disables default keep-alives, caps responses at 1 MiB, and filters peer error messages."
 
 [[feature]]
@@ -37,6 +37,9 @@ sender := twiliotest.New(cfg).RespondWith("SM00000000000000000000000000000001", 
 message := twilio.EnvelopeFromSms(twilio.Sms("Your order is ready."))
 
 result, err := sender.Send(context.Background(), "+12025550100", message, false)
+if err != nil {
+	panic(err)
+}
 fmt.Println(result.StatusCode, sender.Sent()[0].Form.Get("Body"))
 '''
 

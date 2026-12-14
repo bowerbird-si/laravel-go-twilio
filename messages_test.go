@@ -202,3 +202,46 @@ func TestEnvelopeBounds(t *testing.T) {
 		t.Fatalf("zero envelope form: %v", err)
 	}
 }
+
+func TestPHPTrimBoundaries(t *testing.T) {
+	cfg := NewConfig()
+	cfg.From = testFrom
+
+	// PHP trim() strips " \n\r\t\v\x00" and preserves form feed (\f) and NBSP (\u00A0).
+	rawBody := " \t\r\n\v\x00\f\u00A0hello world\u00A0\f\x00\v\n\r\t "
+	wantBody := "\f\u00A0hello world\u00A0\f"
+
+	smsForm, err := Sms(rawBody).ToFormValues(testTo, cfg, false)
+	if err != nil {
+		t.Fatalf("Sms ToFormValues: %v", err)
+	}
+	if smsForm.Get("Body") != wantBody {
+		t.Fatalf("SMS Body = %q, want %q", smsForm.Get("Body"), wantBody)
+	}
+
+	mmsForm, err := Mms(rawBody).MediaURL("https://example.test/m.png").ToFormValues(testTo, cfg, false)
+	if err != nil {
+		t.Fatalf("Mms ToFormValues: %v", err)
+	}
+	if mmsForm.Get("Body") != wantBody {
+		t.Fatalf("MMS Body = %q, want %q", mmsForm.Get("Body"), wantBody)
+	}
+
+	tplForm, err := ContentTemplate("HX00000000000000000000000000000001").Content(rawBody).ToFormValues(testTo, cfg, false)
+	if err != nil {
+		t.Fatalf("ContentTemplate ToFormValues: %v", err)
+	}
+	if tplForm.Get("Body") != wantBody {
+		t.Fatalf("Template Body = %q, want %q", tplForm.Get("Body"), wantBody)
+	}
+
+	rawURL := " \t\r\n\v\x00\fhttps://example.test/twiml\u00A0\x00\v\n\r\t "
+	wantURL := "\fhttps://example.test/twiml\u00A0"
+	callForm, err := Call(rawURL).ToFormValues(testTo, cfg)
+	if err != nil {
+		t.Fatalf("Call ToFormValues: %v", err)
+	}
+	if callForm.Get("Url") != wantURL {
+		t.Fatalf("Call Url = %q, want %q", callForm.Get("Url"), wantURL)
+	}
+}

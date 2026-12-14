@@ -649,7 +649,7 @@ func (m smsData) toFormValues(to string, cfg Config, useAlphanumericSender bool)
 	if math.IsNaN(m.MaxPrice) || math.IsInf(m.MaxPrice, 0) {
 		return nil, &ValidationError{sentinel: ErrInvalidMessage}
 	}
-	vals := url.Values{"To": {to}, "Body": {strings.TrimSpace(m.Content)}}
+	vals := url.Values{"To": {to}, "Body": {phpTrim(m.Content)}}
 	setOptional(vals, "From", from)
 	setOptional(vals, "MessagingServiceSid", service)
 	setOptional(vals, "StatusCallback", m.StatusCallback)
@@ -692,7 +692,7 @@ func (m CallMessage) ToFormValues(to string, cfg Config) (url.Values, error) {
 	if !phpString(from) {
 		return nil, &ValidationError{sentinel: ErrMissingFrom}
 	}
-	vals := url.Values{"To": {to}, "From": {from}, "Url": {strings.TrimSpace(m.data.Content)}}
+	vals := url.Values{"To": {to}, "From": {from}, "Url": {phpTrim(m.data.Content)}}
 	setOptional(vals, "StatusCallback", m.data.StatusCallback)
 	setOptional(vals, "StatusCallbackMethod", m.data.StatusCallbackMethod)
 	setOptional(vals, "Method", m.data.Method)
@@ -701,6 +701,8 @@ func (m CallMessage) ToFormValues(to string, cfg Config) (url.Values, error) {
 	setOptional(vals, "FallbackMethod", m.data.FallbackMethod)
 	return vals, nil
 }
+
+func phpTrim(value string) string { return strings.Trim(value, " \n\r\t\v\x00") }
 
 func phpString(value string) bool { return value != "" && value != "0" }
 
