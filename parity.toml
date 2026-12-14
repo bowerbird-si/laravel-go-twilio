@@ -1,0 +1,97 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "laravel-notification-channels/twilio"
+version = "4.2.0"
+commit = "31abf845e315dda8cd039bc433550d34df8df674"
+license = "MIT"
+url = "https://github.com/laravel-notification-channels/twilio"
+
+[environment]
+# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
+image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
+php = "8.4"
+
+[environment.packages]
+"laravel-notification-channels/twilio" = "4.2.0"
+
+[regenerate]
+setup = "install-php-extensions @composer >/dev/null"
+command = "conformance/generate.sh"
+outputs = ["conformance/fixtures"]
+
+[fixtures]
+count = 0
+source = "self"
+
+[parity]
+level = "partial"
+verified = 2026-12-14
+
+[[ability]]
+id = "config.defaults_and_auth"
+upstream = "TwilioConfig defaults, token auth, username/password auth, debug_to, shorten_urls, and ignored_error_codes"
+status = "planned"
+core = true
+
+[[ability]]
+id = "message.sms"
+upstream = "TwilioSmsMessage builder fields, getFrom() precedence, and Messaging Service SID"
+status = "planned"
+core = true
+
+[[ability]]
+id = "message.mms"
+upstream = "TwilioMmsMessage::mediaUrl() extending TwilioSmsMessage"
+status = "planned"
+core = true
+
+[[ability]]
+id = "message.content_template"
+upstream = "TwilioContentTemplateMessage::contentSid() and contentVariables() JSON encoding"
+status = "planned"
+core = true
+
+[[ability]]
+id = "message.call"
+upstream = "TwilioCallMessage url(), method(), status(), fallbackUrl(), fallbackMethod(), and status constants"
+status = "planned"
+core = true
+
+[[ability]]
+id = "client.send_sms"
+upstream = "Twilio::sendMessage() for SMS, MMS, and Content Template via Twilio Messages REST API"
+status = "planned"
+core = true
+
+[[ability]]
+id = "client.make_call"
+upstream = "Twilio::sendMessage() for Voice Calls via Twilio Calls REST API"
+status = "planned"
+core = true
+
+[[ability]]
+id = "client.alphanumeric_and_debug_to"
+upstream = "Alphanumeric sender override and debug_to routing for SMS and Calls"
+status = "planned"
+core = true
+
+[[ability]]
+id = "client.errors"
+upstream = "CouldNotSendNotification::missingFrom(), invalidMessageObject(), invalidReceiver(), and InvalidConfigException::missingConfig()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "channel.send"
+upstream = "TwilioChannel::send() enabled toggle, route resolution, plain-string SMS coercion, NotificationFailed event, and ignored_error_codes suppression"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.registration"
+upstream = "TwilioProvider config registration, auth selection, and channel/service binding"
+status = "planned"
+core = true
