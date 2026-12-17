@@ -1,5 +1,5 @@
 tagline = "Twilio SMS, MMS, Content Template, and voice call channel for Go and Laravel for Go"
-lead = "Go port of `laravel-notification-channels/twilio` 4.2.0, verified against 30 shared PHP 8.5 fixtures. Includes a standard-library-only REST client and message builders, a Laravel for Go v0.3.0 channel with `NotificationFailed` events and ignored error codes, and an in-memory test fake."
+lead = "Go port of `laravel-notification-channels/twilio` 4.2.0, verified against 30 shared PHP 8.5 fixtures. Includes a standard-library-only REST client and message builders, a Laravel for Go v0.4.0 channel with `NotificationFailed` events and ignored error codes, and an in-memory test fake."
 install = "go get github.com/bowerbird-si/laravel-go-twilio"
 
 [[feature]]

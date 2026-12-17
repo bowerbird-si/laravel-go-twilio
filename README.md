@@ -6,7 +6,7 @@
 
 Go port of [`laravel-notification-channels/twilio`](https://github.com/laravel-notification-channels/twilio) 4.2.0: Twilio SMS, MMS, Content Template, and voice call notification channel for Go and Laravel for Go.
 
-The module has three packages. The root `twilio` package imports only the Go standard library: it provides immutable builders (`SmsMessage`, `MmsMessage`, `ContentTemplateMessage`, `CallMessage`, `Envelope`), validates Account SIDs and endpoints, sends `application/x-www-form-urlencoded` requests to the Twilio REST API with HTTP Basic Auth, redacts credentials fail-closed, rejects HTTP redirects, and parses Twilio numeric error codes. `laraveltwilio` adds the `"twilio"` Laravel for Go v0.3.0 notification channel, `TWILIO_*` configuration, `NotificationFailed` events, ignored error codes, and `Service`. `twiliotest` provides an in-memory fake for tests.
+The module has three packages. The root `twilio` package imports only the Go standard library: it provides immutable builders (`SmsMessage`, `MmsMessage`, `ContentTemplateMessage`, `CallMessage`, `Envelope`), validates Account SIDs and endpoints, sends `application/x-www-form-urlencoded` requests to the Twilio REST API with HTTP Basic Auth, redacts credentials fail-closed, rejects HTTP redirects, and parses Twilio numeric error codes. `laraveltwilio` adds the `"twilio"` Laravel for Go v0.4.0 notification channel, `TWILIO_*` configuration, `NotificationFailed` events, ignored error codes, and `Service`. `twiliotest` provides an in-memory fake for tests.
 
 ## Quick start
 
@@ -147,7 +147,7 @@ See [Getting started](docs/getting-started.md), [Messages](docs/messages.md), [C
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-twilio` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
+| `github.com/bowerbird-si/laravel-go-twilio` | `go.laravel.com` v0.4.0 | v0.4.0 | v0.4.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
