@@ -1,12 +1,12 @@
 # laravel-go-twilio
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-twilio/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-twilio/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-twilio) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-twilio/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2030%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-twilio/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-twilio/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-twilio) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-twilio/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2030%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Go port of [`laravel-notification-channels/twilio`](https://github.com/laravel-notification-channels/twilio) 4.2.0: Twilio SMS, MMS, Content Template, and voice call notification channel for Go and Laravel for Go.
 
-The module has three packages. The root `twilio` package imports only the Go standard library: it provides immutable builders (`SmsMessage`, `MmsMessage`, `ContentTemplateMessage`, `CallMessage`, `Envelope`), validates Account SIDs and endpoints, sends `application/x-www-form-urlencoded` requests to the Twilio REST API with HTTP Basic Auth, redacts credentials fail-closed, rejects HTTP redirects, and parses Twilio numeric error codes. `laraveltwilio` adds the `"twilio"` Laravel for Go v0.4.0 notification channel, `TWILIO_*` configuration, `NotificationFailed` events, ignored error codes, and `Service`. `twiliotest` provides an in-memory fake for tests.
+The module has three packages. The root `twilio` package imports only the Go standard library: it provides immutable builders (`SmsMessage`, `MmsMessage`, `ContentTemplateMessage`, `CallMessage`, `Envelope`), validates Account SIDs and endpoints, sends `application/x-www-form-urlencoded` requests to the Twilio REST API with HTTP Basic Auth, redacts credentials fail-closed, rejects HTTP redirects, and parses Twilio numeric error codes. `laraveltwilio` adds the `"twilio"` Laravel for Go v0.5.0 notification channel, `TWILIO_*` configuration, `NotificationFailed` events, ignored error codes, and `Service`. `twiliotest` provides an in-memory fake for tests.
 
 ## Quick start
 
@@ -64,7 +64,7 @@ type orderNotification struct {
 	envelope twilio.Envelope
 }
 
-func (n orderNotification) Messages(any) (notification.Messages, error) {
+func (n orderNotification) Messages(context.Context, any) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{n.envelope}}, nil
 }
 
@@ -147,7 +147,7 @@ See [Getting started](docs/getting-started.md), [Messages](docs/messages.md), [C
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-twilio` | `go.laravel.com` v0.4.0 | v0.4.0 | v0.4.0 | 1.27 |
+| `github.com/bowerbird-si/laravel-go-twilio` | `go.laravel.com` v0.5.0 | v0.5.0 | v0.5.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

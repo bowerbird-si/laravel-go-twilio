@@ -21,7 +21,7 @@ public function toTwilio($notifiable)
 In Go:
 
 ```go
-func (n accountApproved) Messages(user *User) (notification.Messages, error) {
+func (n accountApproved) Messages(_ context.Context, user *User) (notification.Messages, error) {
 	sms := twilio.Sms("Your " + user.Service + " account was approved!").
 		From("+12025550100").
 		StatusCallback("https://example.test/callbacks/sms")

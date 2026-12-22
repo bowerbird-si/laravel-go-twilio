@@ -6,7 +6,7 @@ Install `laravel-go-twilio`, build a Twilio SMS or voice call message, and regis
 
 - Go 1.27 or newer.
 - A Twilio Account SID (`AC...`) with either an Auth Token or an API Key (`SK...`) and secret.
-- For Laravel integration: `go.laravel.com` v0.4.0.
+- For Laravel integration: `go.laravel.com` v0.5.0.
 
 ## Install
 

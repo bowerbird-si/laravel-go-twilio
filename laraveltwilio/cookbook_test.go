@@ -31,7 +31,7 @@ type loginCode struct {
 	Code string
 }
 
-func (n loginCode) Messages(_ smsRecipient) (notification.Messages, error) {
+func (n loginCode) Messages(_ context.Context, _ smsRecipient) (notification.Messages, error) {
 	return notification.Messages{
 		Channels: []any{
 			twilio.EnvelopeFromSms(
@@ -45,7 +45,7 @@ type receiptAlert struct {
 	MediaURL string
 }
 
-func (n receiptAlert) Messages(_ any) (notification.Messages, error) {
+func (n receiptAlert) Messages(_ context.Context, _ any) (notification.Messages, error) {
 	mms := twilio.Mms("Your receipt is attached.").
 		MediaURL(n.MediaURL).
 		StatusCallback("https://example.test/callbacks/mms")
@@ -59,7 +59,7 @@ type orderTemplate struct {
 	OrderID  string
 }
 
-func (n orderTemplate) Messages(_ any) (notification.Messages, error) {
+func (n orderTemplate) Messages(_ context.Context, _ any) (notification.Messages, error) {
 	tpl := twilio.ContentTemplate("HX00000000000000000000000000000001").
 		From("whatsapp:+12025550100").
 		ContentVariables(map[string]any{
@@ -76,7 +76,7 @@ type pagerCall struct {
 	FallbackURL string
 }
 
-func (n pagerCall) Messages(_ any) (notification.Messages, error) {
+func (n pagerCall) Messages(_ context.Context, _ any) (notification.Messages, error) {
 	call := twilio.Call(n.TwiMLURL).
 		Method("GET").
 		FallbackURL(n.FallbackURL).

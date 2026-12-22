@@ -41,7 +41,7 @@ func (r routedRecipient) TwilioRoute() laraveltwilio.Route { return r.route }
 
 type twilioNotification struct{ message twilio.Envelope }
 
-func (n twilioNotification) Messages(any) (notification.Messages, error) {
+func (n twilioNotification) Messages(context.Context, any) (notification.Messages, error) {
 	return notification.Messages{Channels: []any{n.message}}, nil
 }
 
